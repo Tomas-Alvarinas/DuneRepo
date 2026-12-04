@@ -1,0 +1,32 @@
+name: Dune 3 - nuevas funciones
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # cada hora (GitHub puede demorarlo unos minutos)
+  workflow_dispatch:        # permite correrlo a mano desde la pestaña Actions
+
+permissions:
+  contents: write           # para guardar state.json cuando hay fechas nuevas
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Revisar funciones
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: python check.py
+      - name: Guardar estado si cambió
+        run: |
+          if ! git diff --quiet state.json; then
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git commit -am "Actualizar última fecha de funciones"
+            git push
+          fi
