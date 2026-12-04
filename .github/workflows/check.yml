@@ -2,7 +2,7 @@ name: Dune 3 - nuevas funciones
 
 on:
   schedule:
-    - cron: "17 * * * *"   # cada hora (GitHub puede demorarlo unos minutos)
+    - cron: "17,47 * * * *"   # cada 30 minutos (GitHub puede demorarlo unos minutos)
   workflow_dispatch:        # permite correrlo a mano desde la pestaña Actions
 
 permissions:
