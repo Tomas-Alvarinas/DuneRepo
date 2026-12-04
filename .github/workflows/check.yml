@@ -21,7 +21,13 @@ jobs:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
-        run: python check.py
+        run: |
+          set -o pipefail
+          python check.py | tee resultado.txt
+          { echo '### Resultado'; echo; cat resultado.txt; } >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$GMAIL_USER" ] || [ -z "$GMAIL_APP_PASSWORD" ]; then
+            echo "::warning::Faltan los secretos GMAIL_USER / GMAIL_APP_PASSWORD: no se podrá mandar el mail."
+          fi
       - name: Guardar estado si cambió
         run: |
           if ! git diff --quiet state.json; then
